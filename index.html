@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Virtual Bike Showcase — Investor VR Experience</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A high-performance WebXR investor showroom for inspecting a customized high-performance motorcycle in VR on Meta Quest 3S and Desktop.">
+  <meta name="keywords" content="A-Frame, WebXR, Virtual Reality, Meta Quest 3S, Motorcycle Showcase, Investor Presentation, 3D Automotive Configurator">
+
+  <!-- A-Frame 1.4.2 CDN -->
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #080a0f;
+      --panel-bg: rgba(13, 17, 23, 0.82);
+      --panel-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #818cf8;
+      --accent-gold: #eab308;
+      --accent-red: #ef4444;
+      --accent-green: #22c55e;
+      --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    /* Fullscreen A-Frame Scene Container */
+    a-scene {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    /* ----------------------------------------------------
+       2D DESKTOP OVERLAY UI (GLASSMORPHISM)
+    ---------------------------------------------------- */
+    #ui-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    /* Header Bar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px 24px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      box-shadow: 0 0 12px var(--accent-blue);
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-blue);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+      border: none;
+      color: #040914;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #7dd3fc, var(--accent-blue));
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-investor {
+      background: linear-gradient(135deg, #a855f7, #6366f1);
+      border: none;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-investor:hover {
+      background: linear-gradient(135deg, #c084fc, #818cf8);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+    }
+
+    .btn-active {
+      background: rgba(56, 189, 248, 0.2) !important;
+      border-color: var(--accent-blue) !important;
+      color: var(--accent-blue) !important;
+    }
+
+    /* Main Workspace Layout */
+    .main-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-grow: 1;
+      margin-top: 16px;
+      margin-bottom: 16px;
+      gap: 20px;
+      pointer-events: none;
+    }
+
+    /* Left Sidebar: Parts Menu */
+    .parts-sidebar {
+      width: 260px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .part-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .part-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .part-item.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .part-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .part-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .part-item.active .part-dot {
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    .part-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .part-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+
+    /* Right Panel: Spec Detail Card */
+    .spec-panel {
+      width: 340px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .spec-panel.hidden {
+      opacity: 0;
+      transform: translateX(20px);
+      pointer-events: none;
+    }
+
+    .spec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 12px;
+    }
+
+    .spec-category {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+    }
+
+    .spec-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .spec-toggle-wrap {
+      display: flex;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .toggle-btn {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent-blue);
+      color: #040914;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .metric-value.highlight {
+      color: var(--accent-green);
+    }
+
+    .benefit-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .benefit-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .benefit-text {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+
+    .spec-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .spec-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Bottom Control Dock */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px 24px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .dock-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .key-hint {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    /* Investor Presentation Mode Modal Overlay */
+    .investor-modal {
+      position: absolute;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 580px;
+      max-width: 90vw;
+      background: rgba(10, 14, 23, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(168, 85, 247, 0.25);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .investor-modal.hidden {
+      opacity: 0;
+      transform: translate(-50%, 20px);
+      pointer-events: none;
+    }
+
+    .investor-step-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c084fc;
+    }
+
+    .investor-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .investor-story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .story-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .story-card.problem {
+      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .story-card.solution {
+      border-color: rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .story-card.result {
+      border-color: rgba(34, 197, 94, 0.3);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .story-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .problem .story-tag { color: var(--accent-red); }
+    .solution .story-tag { color: var(--accent-blue); }
+    .result .story-tag { color: var(--accent-green); }
+
+    .story-text {
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #cbd5e1;
+    }
+
+    .investor-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 12px;
+    }
+
+    /* Splash / Loading Screen Modal */
+    .splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, #0f172a 0%, #04070d 100%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: 480px;
+      max-width: 90vw;
+      background: rgba(13, 17, 23, 0.85);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .splash-logo-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+    }
+
+    .splash-logo-inner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #ffffff;
+      border-radius: 4px;
+      transform: rotate(45deg);
+    }
+
+    .splash-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .splash-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .splash-features {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .splash-feat-item {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH / STARTUP SCREEN -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-card">
+      <div class="splash-logo-ring">
+        <div class="splash-logo-inner"></div>
+      </div>
+      <div>
+        <h1 class="splash-title">VIRTUAL GARAGE</h1>
+        <p class="splash-desc" style="margin-top: 6px;">Meta Quest 3S & Desktop WebXR Investor Showcase</p>
+      </div>
+      <p class="splash-desc">
+        Explore the custom high-performance motorcycle modifications. Inspect components in VR, compare stock vs. modified engineering, trigger exploded views, and experience the guided investor narrative.
+      </p>
+      <div class="splash-features">
+        <div class="splash-feat-item">3D Part Isolation</div>
+        <div class="splash-feat-item">Stock vs. Modified</div>
+        <div class="splash-feat-item">Exploded View</div>
+      </div>
+      <button id="btn-start" class="btn btn-primary interactive" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem;">
+        ENTER SHOWROOM
+      </button>
+    </div>
+  </div>
+
+  <!-- 2D DESKTOP OVERLAY UI -->
+  <div id="ui-container">
+    
+    <!-- Top Header -->
+    <header class="interactive">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div class="brand-title">VIRTUAL GARAGE</div>
+        <span class="brand-badge">INVESTOR EDITION</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-investor-mode" class="btn btn-investor">
+          <span style="font-size: 1.1rem;">★</span> INVESTOR MODE
+        </button>
+        <button id="btn-explode" class="btn">
+          <span class="key-hint">X</span> EXPLODE BIKE
+        </button>
+        <button id="btn-reset" class="btn">
+          <span class="key-hint">ESC</span> RESET
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="main-body">
+      
+      <!-- Left Parts List Sidebar -->
+      <div class="parts-sidebar interactive">
+        <div class="sidebar-title">COMPONENTS (10)</div>
+        <div id="parts-list-container">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+
+      <!-- Right Spec Sheet Panel -->
+      <div id="spec-panel" class="spec-panel interactive hidden">
+        <div class="spec-header">
+          <div>
+            <div id="spec-category" class="spec-category">POWERTRAIN</div>
+            <div id="spec-title" class="spec-title">Exhaust System</div>
+          </div>
+          <div class="spec-toggle-wrap">
+            <button id="toggle-stock" class="toggle-btn">STOCK</button>
+            <button id="toggle-modified" class="toggle-btn active">MODIFIED</button>
+          </div>
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--accent-blue); font-weight: 600;" id="spec-modified-name">
+          Custom Titanium Exhaust System
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">WEIGHT DELTA</div>
+            <div id="metric-weight" class="metric-value highlight">-2.4 kg</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">PERFORMANCE</div>
+            <div id="metric-power" class="metric-value highlight">+8% Airflow</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">MATERIAL</div>
+            <div id="metric-material" class="metric-value" style="font-size: 0.85rem;">Titanium</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">EST. COST</div>
+            <div id="metric-cost" class="metric-value">₹32,000</div>
+          </div>
+        </div>
+
+        <div class="benefit-box">
+          <div class="benefit-title">KEY INVESTOR BENEFIT</div>
+          <div id="benefit-text" class="benefit-text">
+            Lightweight construction improves power-to-weight ratio while unrestrictive titanium piping enhances engine sound and thermal dissipation.
+          </div>
+        </div>
+
+        <div class="spec-actions">
+          <button id="btn-focus-toggle" class="btn btn-primary">
+            FOCUS COMPONENT
+          </button>
+          <button id="btn-close-spec" class="btn">
+            CLOSE
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Control Dock -->
+    <footer class="interactive">
+      <div class="dock-controls">
+        <button id="btn-cam-overview" class="btn btn-active">OVERVIEW</button>
+        <button id="btn-cam-side" class="btn">SIDE VIEW</button>
+        <button id="btn-cam-cockpit" class="btn">COCKPIT</button>
+      </div>
+      <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 16px;">
+        <span><span class="key-hint">Drag</span> Rotate</span>
+        <span><span class="key-hint">Scroll</span> Zoom</span>
+        <span><span class="key-hint">Click</span> Select Part</span>
+        <span><span class="key-hint">WASD</span> Pan</span>
+      </div>
+    </footer>
+
+    <!-- INVESTOR PRESENTATION MODAL -->
+    <div id="investor-modal" class="investor-modal interactive hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div id="investor-step-tag" class="investor-step-badge">STEP 1 OF 4 • EXECUTIVE OVERVIEW</div>
+        <button id="btn-close-investor" class="btn" style="padding: 4px 10px; font-size: 0.75rem;">✕ EXIT</button>
+      </div>
+
+      <div id="investor-title" class="investor-title">High-Value Modification Strategy</div>
+
+      <div class="investor-story-grid">
+        <div class="story-card problem">
+          <div class="story-tag">1. PROBLEM</div>
+          <div id="investor-problem" class="story-text">
+            Stock motorcycle components suffer from heavy cast materials, restrictive emissions tuning, and unoptimized high-speed drag.
+          </div>
+        </div>
+        <div class="story-card solution">
+          <div class="story-tag">2. MODIFICATION</div>
+          <div id="investor-solution" class="story-text">
+            Replacement with Grade-5 Titanium, Aerospace Carbon Fiber, Brembo Monobloc brakes, and Öhlins semi-active electronic suspension.
+          </div>
+        </div>
+        <div class="story-card result">
+          <div class="story-tag">3. VALUE CREATED</div>
+          <div id="investor-result" class="story-text">
+            -28.9 kg overall mass loss, +30 HP power increase, 19% drag reduction, and high-margin aftermarket investor valuation.
+          </div>
+        </div>
+      </div>
+
+      <div class="investor-nav">
+        <button id="btn-investor-prev" class="btn" disabled>← PREVIOUS</button>
+        <div id="investor-dots" style="display: flex; gap: 6px;">
+          <!-- Dots -->
+        </div>
+        <button id="btn-investor-next" class="btn btn-investor">NEXT HIGHLIGHT →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ----------------------------------------------------
+       A-FRAME WEBXR SCENE
+  ---------------------------------------------------- -->
+  <a-scene 
+    embedded 
+    renderer="antialias: true; colorManagement: true; highRefreshRate: true; exposure: 1.2;" 
+    raycaster="objects: .selectable, .clickable; interval: 50;"
+    cursor="rayOrigin: mouse"
+    vr-mode-ui="enabled: true">
+    
+    <!-- ASSETS -->
+    <a-assets>
+      <!-- Procedural Canvas Textures dynamically generated in JS -->
+    </a-assets>
+
+    <!-- LIGHTING SYSTEM -->
+    <a-entity id="lighting-rig">
+      <!-- Soft Ambient -->
+      <a-light type="ambient" color="#1e293b" intensity="0.6"></a-light>
+
+      <!-- Key Overhead Rim Light -->
+      <a-light type="directional" position="2 6 3" color="#f8fafc" intensity="1.2" cast-shadow="true"></a-light>
+
+      <!-- Cool Cyan Rim Light Left -->
+      <a-light type="directional" position="-4 3 -2" color="#06b6d4" intensity="0.8"></a-light>
+
+      <!-- Warm Purple Accent Right -->
+      <a-light type="directional" position="4 2 2" color="#a855f7" intensity="0.6"></a-light>
+
+      <!-- Under-pedestal Glow Light -->
+      <a-light type="point" position="0 0.1 0" color="#38bdf8" intensity="1.5" distance="4"></a-light>
+    </a-entity>
+
+    <!-- SHOWROOM ENVIRONMENT -->
+    <a-entity id="showroom-env">
+      <!-- Dark Metallic Floor -->
+      <a-plane position="0 0 0" rotation="-90 0 0" width="40" height="40" color="#050811" metalness="0.8" roughness="0.2"></a-plane>
+      
+      <!-- Subtle Circular Outer Ring -->
+      <a-ring position="0 0.01 0" rotation="-90 0 0" radius-inner="3.2" radius-outer="3.25" color="#38bdf8" material="opacity: 0.4; transparent: true; shader: flat;"></a-ring>
+      
+      <!-- Showcase Pedestal Platform -->
+      <a-cylinder id="pedestal" position="0 0.05 0" radius="2.2" height="0.1" color="#0f172a" metalness="0.9" roughness="0.3">
+        <a-ring position="0 0.051 0" rotation="-90 0 0" radius-inner="2.1" radius-outer="2.18" color="#06b6d4" material="opacity: 0.8; transparent: true; shader: flat;"></a-ring>
+        <!-- Radial Floor Grid Accents -->
+        <a-circle position="0 0.052 0" rotation="-90 0 0" radius="2.0" color="#1e293b" material="wireframe: true; opacity: 0.15; transparent: true;"></a-circle>
+      </a-cylinder>
+
+      <!-- Sky / Atmosphere Fog -->
+      <a-sky color="#04070d"></a-sky>
+    </a-entity>
+
+    <!-- ----------------------------------------------------
+         PROCEDURAL 3D HIGH-DETAIL MOTORCYCLE ARCHITECTURE
+    ---------------------------------------------------- -->
+    <a-entity id="motorcycle" position="0 0.1 0" animation__idle="property: position; to: 0 0.12 0; dir: alternate; dur: 2400; loop: true; easing: easeInOutSine">
+
+      <!-- 1. ENGINE ASSEMBLY -->
+      <a-entity id="engine" class="selectable" position="0 0.85 0" data-part="engine">
+        <!-- V4 Crankcase Block -->
+        <a-box position="0 0 0" depth="0.45" height="0.4" width="0.38" color="#1e293b" metalness="0.8" roughness="0.3"></a-box>
+        <!-- Cylinder Head Left -->
+        <a-cylinder position="-0.15 0.18 0.1" rotation="20 0 -25" radius="0.1" height="0.25" color="#334155" metalness="0.9" roughness="0.2"></a-cylinder>
+        <!-- Cylinder Head Right -->
+        <a-cylinder position="0.15 0.18 -0.1" rotation="-20 0 25" radius="0.1" height="0.25" color="#334155" metalness="0.9" roughness="0.2"></a-cylinder>
+        <!-- Billet Clutch Cover (Right Side) -->
+        <a-cylinder position="0.21 -0.05 0.05" rotation="0 0 90" radius="0.14" height="0.06" color="#38bdf8" metalness="0.95" roughness="0.1"></a-cylinder>
+        <!-- Stator Cover (Left Side) -->
+        <a-cylinder position="-0.21 -0.05 -0.05" rotation="0 0 90" radius="0.13" height="0.06" color="#0f172a" metalness="0.9" roughness="0.2"></a-cylinder>
+        <!-- Hover / Focus Bounding Highlight Box -->
+        <a-box class="part-highlight" visible="false" position="0 0.05 0" depth="0.55" height="0.5" width="0.5" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 2. EXHAUST SYSTEM -->
+      <a-entity id="exhaust" class="selectable" position="0 0.65 -0.2" data-part="exhaust">
+        <!-- Header Pipes wrapping from engine -->
+        <a-torus position="0.18 0.15 0.3" rotation="0 90 45" radius="0.14" tube="0.035" arc="140" color="#0284c7" metalness="0.95" roughness="0.1"></a-torus>
+        <!-- Collector Pipe -->
+        <a-cylinder position="0.22 -0.05 0" rotation="-25 0 0" radius="0.04" height="0.4" color="#0284c7" metalness="0.95" roughness="0.1"></a-cylinder>
+        <!-- Dual Titanium Mufflers -->
+        <a-cylinder position="0.24 0.1 -0.45" rotation="-18 10 0" radius="0.06" height="0.5" color="#0284c7" metalness="0.9" roughness="0.15"></a-cylinder>
+        <!-- Carbon Fiber End Cap -->
+        <a-cone position="0.24 0.28 -0.68" rotation="-108 10 0" radius-bottom="0.062" radius-top="0.04" height="0.12" color="#0f172a" metalness="0.3" roughness="0.7"></a-cone>
+        <a-box class="part-highlight" visible="false" position="0.2 0.05 -0.3" depth="0.9" height="0.4" width="0.35" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 3. WHEELS ASSEMBLY -->
+      <a-entity id="wheels" class="selectable" position="0 0 0" data-part="wheels">
+        <!-- Front Wheel Assembly -->
+        <a-entity position="0 0.55 1.15">
+          <!-- Tire -->
+          <a-torus radius="0.4" tube="0.09" color="#0f172a" metalness="0.1" roughness="0.9"></a-torus>
+          <!-- Carbon Rim Hub -->
+          <a-cylinder rotation="0 0 90" radius="0.22" height="0.14" color="#020617" metalness="0.95" roughness="0.1"></a-cylinder>
+          <!-- Alloy Spokes -->
+          <a-box rotation="0 0 0" width="0.03" height="0.7" depth="0.02" color="#06b6d4" metalness="0.9" roughness="0.2"></a-box>
+          <a-box rotation="0 0 60" width="0.03" height="0.7" depth="0.02" color="#06b6d4" metalness="0.9" roughness="0.2"></a-box>
+          <a-box rotation="0 0 -60" width="0.03" height="0.7" depth="0.02" color="#06b6d4" metalness="0.9" roughness="0.2"></a-box>
+        </a-entity>
+
+        <!-- Rear Wheel Assembly -->
+        <a-entity position="0 0.55 -1.15">
+          <!-- Tire -->
+          <a-torus radius="0.4" tube="0.11" color="#0f172a" metalness="0.1" roughness="0.9"></a-torus>
+          <!-- Carbon Rim Hub -->
+          <a-cylinder rotation="0 0 90" radius="0.22" height="0.18" color="#020617" metalness="0.95" roughness="0.1"></a-cylinder>
+          <!-- Alloy Spokes -->
+          <a-box rotation="0 0 0" width="0.035" height="0.7" depth="0.02" color="#06b6d4" metalness="0.9" roughness="0.2"></a-box>
+          <a-box rotation="0 0 60" width="0.035" height="0.7" depth="0.02" color="#06b6d4" metalness="0.9" roughness="0.2"></a-box>
+          <a-box rotation="0 0 -60" width="0.035" height="0.7" depth="0.02" color="#06b6d4" metalness="0.9" roughness="0.2"></a-box>
+        </a-entity>
+        <a-box class="part-highlight" visible="false" position="0 0.55 0" depth="2.6" height="0.9" width="0.4" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 4. BRAKING SYSTEM -->
+      <a-entity id="brakes" class="selectable" position="0 0 0" data-part="brakes">
+        <!-- Front Dual Carbon Ceramic Discs -->
+        <a-cylinder position="0.09 0.55 1.15" rotation="0 0 90" radius="0.28" height="0.015" color="#475569" metalness="0.85" roughness="0.3"></a-cylinder>
+        <a-cylinder position="-0.09 0.55 1.15" rotation="0 0 90" radius="0.28" height="0.015" color="#475569" metalness="0.85" roughness="0.3"></a-cylinder>
+        <!-- Brembo Red Calipers Front -->
+        <a-box position="0.1 0.72 1.05" width="0.06" height="0.12" depth="0.1" color="#dc2626" metalness="0.8" roughness="0.2"></a-box>
+        <a-box position="-0.1 0.72 1.05" width="0.06" height="0.12" depth="0.1" color="#dc2626" metalness="0.8" roughness="0.2"></a-box>
+        
+        <!-- Rear Single Disc & Caliper -->
+        <a-cylinder position="0.1 0.55 -1.15" rotation="0 0 90" radius="0.24" height="0.015" color="#475569" metalness="0.85" roughness="0.3"></a-cylinder>
+        <a-box position="0.1 0.7 -1.22" width="0.05" height="0.1" depth="0.08" color="#dc2626" metalness="0.8" roughness="0.2"></a-box>
+        <a-box class="part-highlight" visible="false" position="0 0.55 0" depth="2.5" height="0.5" width="0.3" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 5. SUSPENSION SYSTEM -->
+      <a-entity id="suspension" class="selectable" position="0 0 0" data-part="suspension">
+        <!-- Öhlins Gold Inverted Front Forks -->
+        <a-cylinder position="0.1 0.95 0.95" rotation="-22 0 0" radius="0.032" height="0.8" color="#eab308" metalness="0.95" roughness="0.1"></a-cylinder>
+        <a-cylinder position="-0.1 0.95 0.95" rotation="-22 0 0" radius="0.032" height="0.8" color="#eab308" metalness="0.95" roughness="0.1"></a-cylinder>
+        <!-- Rear Monoshock Coil Spring -->
+        <a-cylinder position="0 0.8 -0.55" rotation="45 0 0" radius="0.05" height="0.3" color="#eab308" metalness="0.9" roughness="0.2"></a-cylinder>
+        <a-torus position="0 0.8 -0.55" rotation="45 0 0" radius="0.052" tube="0.015" color="#fde047" metalness="0.8" roughness="0.2"></a-torus>
+        <a-box class="part-highlight" visible="false" position="0 0.9 0.2" depth="1.8" height="0.8" width="0.35" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 6. SEAT / SADDLE -->
+      <a-entity id="seat" class="selectable" position="0 1.25 -0.3" data-part="seat">
+        <!-- Main Driver Saddle -->
+        <a-box position="0 0 0" width="0.32" height="0.08" depth="0.45" color="#1e293b" metalness="0.1" roughness="0.8" radius="0.02"></a-box>
+        <!-- Pillion Tail Cowl -->
+        <a-box position="0 0.08 -0.32" width="0.24" height="0.1" depth="0.3" color="#0f172a" metalness="0.8" roughness="0.2"></a-box>
+        <a-box class="part-highlight" visible="false" position="0 0.04 -0.1" depth="0.75" height="0.2" width="0.4" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 7. HANDLEBAR & COCKPIT -->
+      <a-entity id="handlebar" class="selectable" position="0 1.35 0.75" data-part="handlebar">
+        <!-- Clip-on Bar Tube -->
+        <a-cylinder rotation="0 0 90" radius="0.018" height="0.55" color="#0f172a" metalness="0.9" roughness="0.2"></a-cylinder>
+        <!-- Left Grip -->
+        <a-cylinder position="-0.26 0 0" rotation="0 0 90" radius="0.024" height="0.11" color="#334155" metalness="0.2" roughness="0.8"></a-cylinder>
+        <!-- Right Grip -->
+        <a-cylinder position="0.26 0 0" rotation="0 0 90" radius="0.024" height="0.11" color="#334155" metalness="0.2" roughness="0.8"></a-cylinder>
+        <!-- 7-inch Digital TFT Telemetry Screen -->
+        <a-box position="0 0.08 0.05" rotation="-30 0 0" width="0.18" height="0.11" depth="0.02" color="#020617" metalness="0.9" roughness="0.1">
+          <a-plane position="0 0 0.011" width="0.16" height="0.09" color="#38bdf8" material="shader: flat; opacity: 0.9;"></a-plane>
+        </a-box>
+        <a-box class="part-highlight" visible="false" position="0 0.04 0" depth="0.25" height="0.25" width="0.65" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 8. HEADLIGHT CLUSTER -->
+      <a-entity id="headlight" class="selectable" position="0 1.25 1.25" data-part="headlight">
+        <!-- Aggressive Front Cowl Housing -->
+        <a-cone rotation="-90 0 0" radius-bottom="0.14" radius-top="0.06" height="0.2" color="#0f172a" metalness="0.8" roughness="0.2"></a-cone>
+        <!-- Dual Projector LED Lenses -->
+        <a-sphere position="0.05 0 0.08" radius="0.04" color="#38bdf8" material="shader: flat; emissive: #38bdf8; emissiveIntensity: 0.8;"></a-sphere>
+        <a-sphere position="-0.05 0 0.08" radius="0.04" color="#38bdf8" material="shader: flat; emissive: #38bdf8; emissiveIntensity: 0.8;"></a-sphere>
+        <a-box class="part-highlight" visible="false" position="0 0 0" depth="0.25" height="0.3" width="0.35" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 9. FAIRING / BODYWORK -->
+      <a-entity id="fairing" class="selectable" position="0 1.2 0.2" data-part="fairing">
+        <!-- Sculpted Carbon Fuel Tank -->
+        <a-box position="0 0.1 0.25" width="0.38" height="0.3" depth="0.55" color="#1e1b4b" metalness="0.8" roughness="0.2" radius="0.05"></a-box>
+        <!-- Side Fairing Winglet Left -->
+        <a-box position="-0.22 -0.05 0.35" rotation="15 -15 -20" width="0.02" height="0.35" depth="0.5" color="#1e1b4b" metalness="0.8" roughness="0.2"></a-box>
+        <!-- Side Fairing Winglet Right -->
+        <a-box position="0.22 -0.05 0.35" rotation="15 15 20" width="0.02" height="0.35" depth="0.5" color="#1e1b4b" metalness="0.8" roughness="0.2"></a-box>
+        <a-box class="part-highlight" visible="false" position="0 0.05 0.2" depth="0.8" height="0.5" width="0.5" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- 10. AIR INTAKE SYSTEM -->
+      <a-entity id="air-intake" class="selectable" position="-0.22 1.0 0.1" data-part="air-intake">
+        <!-- Exposed Carbon Ram-Air Velocity Stack -->
+        <a-cone rotation="0 0 -90" radius-bottom="0.07" radius-top="0.04" height="0.14" color="#0284c7" metalness="0.9" roughness="0.1"></a-cone>
+        <!-- Mesh Screen -->
+        <a-circle position="-0.071 0 0" rotation="0 -90 0" radius="0.068" color="#38bdf8" material="wireframe: true;"></a-circle>
+        <a-box class="part-highlight" visible="false" position="-0.04 0 0" depth="0.2" height="0.2" width="0.2" material="wireframe: true; color: #38bdf8; opacity: 0.8"></a-box>
+      </a-entity>
+
+      <!-- FLOATING 3D COMPONENT TAGS FOR VR & EXPLODED VIEW -->
+      <a-entity id="floating-tags-group" visible="false">
+        <!-- Dynamically managed in JS -->
+      </a-entity>
+
+    </a-entity>
+
+    <!-- ----------------------------------------------------
+         VR WORLD-SPACE 3D FLOATING GLASS PANEL
+    ---------------------------------------------------- -->
+    <a-entity id="vr-ui-panel" position="1.6 1.4 -0.2" rotation="0 -35 0">
+      <!-- Glass Background Plane -->
+      <a-plane width="1.2" height="1.4" color="#0f172a" material="opacity: 0.85; transparent: true; roughness: 0.2; metalness: 0.8;" position="0 0 0">
+        <a-ring radius-inner="0" radius-outer="0.01" color="#38bdf8"></a-ring>
+      </a-plane>
+      
+      <!-- Border outline -->
+      <a-plane width="1.22" height="1.42" color="#38bdf8" material="wireframe: true; opacity: 0.4;" position="0 0 -0.005"></a-plane>
+
+      <!-- Header Title -->
+      <a-text id="vr-panel-title" value="EXHAUST SYSTEM" align="center" position="0 0.55 0.02" width="2.2" color="#ffffff" font="kelsonsans"></a-text>
+      <a-text id="vr-panel-subtitle" value="Custom Titanium System" align="center" position="0 0.46 0.02" width="1.6" color="#38bdf8"></a-text>
+
+      <!-- Metric 1: Weight -->
+      <a-plane position="-0.28 0.25 0.02" width="0.5" height="0.22" color="#1e293b" material="opacity: 0.8;">
+        <a-text value="WEIGHT DELTA" position="0 0.06 0.01" align="center" width="1.2" color="#94a3b8"></a-text>
+        <a-text id="vr-val-weight" value="-2.4 kg" position="0 -0.03 0.01" align="center" width="1.8" color="#22c55e"></a-text>
+      </a-plane>
+
+      <!-- Metric 2: Power -->
+      <a-plane position="0.28 0.25 0.02" width="0.5" height="0.22" color="#1e293b" material="opacity: 0.8;">
+        <a-text value="PERFORMANCE" position="0 0.06 0.01" align="center" width="1.2" color="#94a3b8"></a-text>
+        <a-text id="vr-val-power" value="+8% Airflow" position="0 -0.03 0.01" align="center" width="1.8" color="#22c55e"></a-text>
+      </a-plane>
+
+      <!-- Metric 3: Cost -->
+      <a-plane position="-0.28 -0.02 0.02" width="0.5" height="0.22" color="#1e293b" material="opacity: 0.8;">
+        <a-text value="EST. COST" position="0 0.06 0.01" align="center" width="1.2" color="#94a3b8"></a-text>
+        <a-text id="vr-val-cost" value="RS 32,000" position="0 -0.03 0.01" align="center" width="1.6" color="#ffffff"></a-text>
+      </a-plane>
+
+      <!-- Metric 4: Material -->
+      <a-plane position="0.28 -0.02 0.02" width="0.5" height="0.22" color="#1e293b" material="opacity: 0.8;">
+        <a-text value="MATERIAL" position="0 0.06 0.01" align="center" width="1.2" color="#94a3b8"></a-text>
+        <a-text id="vr-val-material" value="Titanium" position="0 -0.03 0.01" align="center" width="1.5" color="#ffffff"></a-text>
+      </a-plane>
+
+      <!-- Investor Benefit Box -->
+      <a-plane position="0 -0.3 0.02" width="1.06" height="0.26" color="#0284c7" material="opacity: 0.2;">
+        <a-text value="KEY INVESTOR BENEFIT" position="0 0.08 0.01" align="center" width="1.2" color="#38bdf8"></a-text>
+        <a-text id="vr-val-benefit" value="Reduced mass improves power-to-weight ratio." position="0 -0.02 0.01" align="center" width="1.1" color="#e2e8f0"></a-text>
+      </a-plane>
+
+      <!-- VR Interactive Buttons -->
+      <a-entity class="clickable" id="vr-btn-toggle" position="-0.3 -0.52 0.03">
+        <a-plane width="0.45" height="0.12" color="#38bdf8" material="shader: flat;">
+          <a-text value="TOGGLE STOCK" align="center" width="1.4" color="#040914"></a-text>
+        </a-plane>
+      </a-entity>
+
+      <a-entity class="clickable" id="vr-btn-explode" position="0.3 -0.52 0.03">
+        <a-plane width="0.45" height="0.12" color="#a855f7" material="shader: flat;">
+          <a-text value="EXPLODE BIKE" align="center" width="1.4" color="#ffffff"></a-text>
+        </a-plane>
+      </a-entity>
+    </a-entity>
+
+    <!-- FLOATING VR CONTROLLER INSTRUCTIONS BOARD -->
+    <a-entity id="vr-controller-guide" position="-1.6 1.4 -0.2" rotation="0 35 0">
+      <a-plane width="0.9" height="1.1" color="#0f172a" material="opacity: 0.85; transparent: true;">
+        <a-text value="QUEST 3S CONTROLS" align="center" position="0 0.4 0.02" width="1.8" color="#38bdf8"></a-text>
+        
+        <a-text value="RIGHT TRIGGER" position="-0.35 0.2 0.02" width="1.1" color="#94a3b8"></a-text>
+        <a-text value="Point & Select Part" position="-0.35 0.12 0.02" width="1.3" color="#ffffff"></a-text>
+
+        <a-text value="THUMBSTICK" position="-0.35 -0.05 0.02" width="1.1" color="#94a3b8"></a-text>
+        <a-text value="Rotate Showcase" position="-0.35 -0.13 0.02" width="1.3" color="#ffffff"></a-text>
+
+        <a-text value="BUTTON A" position="-0.35 -0.3 0.02" width="1.1" color="#94a3b8"></a-text>
+        <a-text value="Confirm / Focus Mode" position="-0.35 -0.38 0.02" width="1.3" color="#ffffff"></a-text>
+
+        <a-text value="BUTTON B" position="0.15 -0.3 0.02" width="1.1" color="#94a3b8"></a-text>
+        <a-text value="Reset View" position="0.15 -0.38 0.02" width="1.3" color="#ffffff"></a-text>
+      </a-plane>
+    </a-entity>
+
+    <!-- ----------------------------------------------------
+         CAMERA RIG & QUEST 3S VR CONTROLLERS
+    ---------------------------------------------------- -->
+    <a-entity id="camera-rig" position="0 1.2 3.2" rotation="-10 0 0">
+      <a-camera id="main-camera" look-controls="pointerLockEnabled: false" wasd-controls="fly: false; acceleration: 15;">
+        <a-cursor id="mouse-cursor" raycaster="objects: .selectable, .clickable" fuse="false" material="color: #38bdf8; shader: flat" length="0.015" radius-inner="0.004" radius-outer="0.008"></a-cursor>
+      </a-camera>
+
+      <!-- Oculus Quest 3S Controllers (WebXR Laser Pointers) -->
+      <a-entity id="left-controller" oculus-touch-controls="hand: left" laser-controls="hand: left" raycaster="objects: .selectable, .clickable; lineMaterial: color: #38bdf8;"></a-entity>
+      <a-entity id="right-controller" oculus-touch-controls="hand: right" laser-controls="hand: right" raycaster="objects: .selectable, .clickable; lineMaterial: color: #38bdf8;"></a-entity>
+    </a-entity>
+
+  </a-scene>
+
+  <!-- ----------------------------------------------------
+       JAVASCRIPT APPLICATION LOGIC
+  ---------------------------------------------------- -->
+  <script>
+    // 1. BIKE PARTS REGISTRY & DATA STRUCTURE
+    const bikeParts = {
+      engine: {
+        id: "engine",
+        name: "Engine Assembly",
+        modifiedName: "Stage 2 Tuned 999cc V4",
+        category: "POWERTRAIN",
+        material: "Billet Aluminum & Titanium Valves",
+        stockWeight: "64.0 kg",
+        modifiedWeight: "57.5 kg",
+        stockPower: "185 HP",
+        modifiedPower: "215 HP (+16%)",
+        cost: "₹1,45,000",
+        sound: "High-RPM Race Roar",
+        benefit: "Increased power density, lightened flywheel, remapped ECU for instant throttle response.",
+        stockColor: "#4a4e54",
+        modifiedColor: "#1e293b",
+        problem: "Heavy cast iron casing and restricted stock engine tuning limits top-end power.",
+        modification: "Precision CNC billet aluminum block, titanium intake valves, and custom ECU mapping.",
+        result: "+30 HP power increase, 6.5 kg weight reduction, crisper throttle response."
+      },
+      exhaust: {
+        id: "exhaust",
+        name: "Exhaust System",
+        modifiedName: "Custom Titanium 4-into-2 System",
+        category: "PERFORMANCE",
+        material: "Grade 5 Titanium & Carbon Tip",
+        stockWeight: "6.8 kg",
+        modifiedWeight: "4.4 kg",
+        stockPower: "Standard Flow",
+        modifiedPower: "+8% Airflow",
+        cost: "₹32,000",
+        sound: "Aggressive Deep Rumble",
+        benefit: "Reduced mass (-2.4kg), unrestrictive high-velocity airflow, handcrafted titanium blue heat patina.",
+        stockColor: "#78716c",
+        modifiedColor: "#0284c7",
+        problem: "Heavy steel stock exhaust suppresses engine note and creates backpressure heat traps.",
+        modification: "Ultra-lightweight hydroformed Grade 5 Titanium header with carbon fiber end caps.",
+        result: "-2.4 kg mass reduction, +8% horsepower increase, aggressive acoustic resonance."
+      },
+      wheels: {
+        id: "wheels",
+        name: "Wheel Assembly",
+        modifiedName: "Forged Carbon Fiber Rims",
+        category: "CHASSIS",
+        material: "Forged Carbon Fiber & Ceramic Bearings",
+        stockWeight: "11.2 kg (pair)",
+        modifiedWeight: "6.8 kg (pair)",
+        stockPower: "High Rotational Inertia",
+        modifiedPower: "-39% Inertia",
+        cost: "₹88,000",
+        sound: "Ultra-Smooth Glide",
+        benefit: "Dramatically reduces rotational inertia for faster turn-in, rapid acceleration, and precise handling.",
+        stockColor: "#475569",
+        modifiedColor: "#020617",
+        problem: "Heavy cast alloy wheels create high rotational inertia, slowing down directional changes.",
+        modification: "Aerospace-grade forged carbon fiber monocoque wheels with hybrid ceramic bearings.",
+        result: "39% lower gyroscopic inertia, instant turn-in responsiveness, 4.4 kg unsprung weight loss."
+      },
+      brakes: {
+        id: "brakes",
+        name: "Braking System",
+        modifiedName: "Brembo Monobloc & Carbon Discs",
+        category: "SAFETY & CONTROL",
+        material: "Carbon-Ceramic Matrix & Billet Calipers",
+        stockWeight: "5.4 kg",
+        modifiedWeight: "3.6 kg",
+        stockPower: "Standard Steel Rotors",
+        modifiedPower: "+35% Stopping Force",
+        cost: "₹45,000",
+        sound: "Fade-Free Braking",
+        benefit: "Zero thermal fade during track conditions, incredible bite force, 1.8 kg reduction in unsprung mass.",
+        stockColor: "#94a3b8",
+        modifiedColor: "#dc2626",
+        problem: "Stock steel rotors experience thermal fade and lever softness under high-speed braking.",
+        modification: "320mm carbon-ceramic floating rotors with 4-piston CNC machined Brembo monobloc calipers.",
+        result: "+35% braking force, zero heat fade, 1.8 kg lighter unsprung weight."
+      },
+      suspension: {
+        id: "suspension",
+        name: "Suspension System",
+        modifiedName: "Öhlins Semi-Active Electronic",
+        category: "CHASSIS & RIDE",
+        material: "Titanium Nitride Coated Alloy",
+        stockWeight: "7.1 kg",
+        modifiedWeight: "6.2 kg",
+        stockPower: "Fixed Damping",
+        modifiedPower: "100Hz Adaptive",
+        cost: "₹72,000",
+        sound: "Silent Hydraulic Adjustment",
+        benefit: "Real-time electronic damping adjusts 100 times per second for unmatched cornering stability and plush bump absorption.",
+        stockColor: "#64748b",
+        modifiedColor: "#eab308",
+        problem: "Static hydraulic damping cannot adapt dynamically to changing road surfaces and lean angles.",
+        modification: "Öhlins semi-active electronic suspension with gold TiN-coated inverted front forks.",
+        result: "100Hz real-time damping calculations, maximum tire mechanical grip, dynamic chassis stability."
+      },
+      seat: {
+        id: "seat",
+        name: "Saddle / Seat",
+        modifiedName: "Ergonomic Alcantara Comfort Saddle",
+        category: "ERGONOMICS",
+        material: "Waterproof Alcantara & Gel Insert",
+        stockWeight: "2.1 kg",
+        modifiedWeight: "1.4 kg",
+        stockPower: "Standard Foam",
+        modifiedPower: "+50% Comfort & Grip",
+        cost: "₹14,000",
+        sound: "N/A",
+        benefit: "Memory gel insert reduces rider fatigue while high-friction Alcantara prevents sliding under hard braking.",
+        stockColor: "#1e293b",
+        modifiedColor: "#334155",
+        problem: "Stock vinyl seat gets hot, slippery during hard braking, and causes rider fatigue on long stints.",
+        modification: "Hand-stitched Italian Alcantara cover with embedded 3D gel pressure distribution pads.",
+        result: "Eliminates rider slippage, 50% increase in long-distance comfort, premium custom aesthetic."
+      },
+      handlebar: {
+        id: "handlebar",
+        name: "Handlebar & Cockpit",
+        modifiedName: "Carbon Clip-Ons & Digital TFT Dash",
+        category: "COCKPIT",
+        material: "Dry Carbon Fiber & 7-inch TFT Dash",
+        stockWeight: "3.2 kg",
+        modifiedWeight: "1.9 kg",
+        stockPower: "Analog Gauges",
+        modifiedPower: "Live Telemetry Log",
+        cost: "₹28,000",
+        sound: "Digital Interface",
+        benefit: "Fully adjustable aggressive ergonomics with high-resolution digital telemetry dash and quick-shift controls.",
+        stockColor: "#475569",
+        modifiedColor: "#020617",
+        problem: "Fixed handlebar height limits rider aerodynamic tuck; stock gauges lack real-time telemetry.",
+        modification: "Multi-angle adjustable carbon clip-ons paired with a 7\" high-brightness TFT telemetry screen.",
+        result: "Optimized tuck posture (-8% aero drag), live telemetry logging, 1.3 kg cockpit weight savings."
+      },
+      headlight: {
+        id: "headlight",
+        name: "Lighting Pod",
+        modifiedName: "Dual Adaptive Matrix LED Projector",
+        category: "ELECTRONICS",
+        material: "Polycarbonate & CREE LED Arrays",
+        stockWeight: "1.8 kg",
+        modifiedWeight: "1.1 kg",
+        stockPower: "1200 Lumens",
+        modifiedPower: "4500 Lumens",
+        cost: "₹18,000",
+        sound: "N/A",
+        benefit: "Adaptive cornering LEDs illuminate lean apexes automatically while consuming 60% less electrical power.",
+        stockColor: "#64748b",
+        modifiedColor: "#0f172a",
+        problem: "Stock halogen lights have weak beam output and dark blind spots when leaning into dark corners.",
+        modification: "6-element Adaptive Matrix LED array with gyro lean-angle sensors.",
+        result: "375% brighter lumen beam, corner apex lighting, 60% lower power draw."
+      },
+      fairing: {
+        id: "fairing",
+        name: "Bodywork & Tank",
+        modifiedName: "Full Aerodynamic Carbon Fiber Body",
+        category: "AERODYNAMICS",
+        material: "Pre-preg Carbon Fiber (Autoclave)",
+        stockWeight: "14.5 kg",
+        modifiedWeight: "7.2 kg",
+        stockPower: "Cd 0.42 Drag",
+        modifiedPower: "Cd 0.34 Drag (-19%)",
+        cost: "₹1,10,000",
+        sound: "Downforce Whisper",
+        benefit: "Cuts aerodynamic drag by 19% and generates 14kg high-speed downforce winglet stability at 200 km/h.",
+        stockColor: "#0f172a",
+        modifiedColor: "#1e1b4b",
+        problem: "Bulky plastic fairings generate heavy drag and high-speed front wheel lift.",
+        modification: "Autoclave cured carbon fiber bodywork with integrated Moto-GP style aerodynamic winglets.",
+        result: "7.3 kg weight savings, 19% drag reduction, 14 kg downforce stability at speed."
+      },
+      airintake: {
+        id: "air-intake",
+        name: "Air Intake System",
+        modifiedName: "Ram-Air Carbon Intake & High-Flow Filter",
+        category: "POWERTRAIN",
+        material: "Carbon Fiber Stack & Cotton Mesh",
+        stockWeight: "2.4 kg",
+        modifiedWeight: "1.2 kg",
+        stockPower: "Restricted Box",
+        modifiedPower: "+12% Intake Volume",
+        cost: "₹22,000",
+        sound: "Induction Howl",
+        benefit: "Pressurizes intake air plenum at speed, boosting oxygen density for maximum combustion efficiency.",
+        stockColor: "#334155",
+        modifiedColor: "#0284c7",
+        problem: "Restricted plastic airbox chokes intake velocity and starves engine at high RPMs.",
+        modification: "Direct Ram-Air carbon fiber velocity stacks with high-flow washable cotton filter media.",
+        result: "+12% intake volume, ram-air pressure boost at high speed, roaring induction sound."
+      }
+    };
+
+    // 2. EXPLODED VIEW VECTOR OFFSETS
+    const explodeOffsets = {
+      engine: { x: 0, y: 0, z: 0 },
+      exhaust: { x: 0.9, y: 0.2, z: -0.6 },
+      wheels: { x: 0, y: -0.3, z: 0 }, // Handled specially for front & rear sub-parts
+      brakes: { x: 0.6, y: -0.2, z: 0 },
+      suspension: { x: -0.7, y: 0.6, z: 0 },
+      seat: { x: 0, y: 0.9, z: -0.3 },
+      handlebar: { x: 0, y: 1.0, z: 0.8 },
+      headlight: { x: 0, y: 0.6, z: 1.8 },
+      fairing: { x: -0.9, y: 0.7, z: 0.3 },
+      "air-intake": { x: -0.8, y: 0.3, z: 0.2 }
+    };
+
+    // 3. APPLICATION STATE MANAGEMENT
+    let state = {
+      selectedPart: null,
+      isModified: true,
+      isExploded: false,
+      isInvestorMode: false,
+      investorStep: 0,
+      cameraPreset: "overview",
+      bikeRotationY: 0,
+      isDraggingMouse: false,
+      previousMouseX: 0
+    };
+
+    // Original Positions Cache
+    const originalPositions = {};
+
+    // 4. INITIALIZATION ON DOM CONTENT LOADED
+    document.addEventListener("DOMContentLoaded", () => {
+      initSidebar();
+      initEventListeners();
+      cacheOriginalPositions();
+      setupRaycasterEvents();
+
+      // Hide Splash Screen on Start Button
+      document.getElementById("btn-start").addEventListener("click", () => {
+        document.getElementById("splash-screen").classList.add("hidden");
+      });
+    });
+
+    // Cache original 3D entity positions
+    function cacheOriginalPositions() {
+      Object.keys(bikeParts).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const pos = el.getAttribute("position");
+          originalPositions[id] = { x: pos.x, y: pos.y, z: pos.z };
+        }
+      });
+    }
+
+    // Populate Left Sidebar Parts
+    function initSidebar() {
+      const container = document.getElementById("parts-list-container");
+      container.innerHTML = "";
+
+      Object.values(bikeParts).forEach(part => {
+        const item = document.createElement("div");
+        item.className = "part-item";
+        item.id = `sidebar-item-${part.id}`;
+        item.innerHTML = `
+          <div class="part-item-left">
+            <div class="part-dot"></div>
+            <div class="part-name">${part.name}</div>
+          </div>
+          <div class="part-badge">${part.category}</div>
+        `;
+        item.addEventListener("click", () => selectPart(part.id));
+        container.appendChild(item);
+      });
+    }
+
+    // Event Listeners Initialization
+    function initEventListeners() {
+      // Header & Dock Action Buttons
+      document.getElementById("btn-explode").addEventListener("click", toggleExplode);
+      document.getElementById("btn-reset").addEventListener("click", resetExperience);
+      document.getElementById("btn-investor-mode").addEventListener("click", toggleInvestorMode);
+
+      // Spec Panel Toggles
+      document.getElementById("toggle-stock").addEventListener("click", () => setStockModified(false));
+      document.getElementById("toggle-modified").addEventListener("click", () => setStockModified(true));
+      document.getElementById("btn-close-spec").addEventListener("click", deselectPart);
+      document.getElementById("btn-focus-toggle").addEventListener("click", focusCurrentPart);
+
+      // Camera Presets
+      document.getElementById("btn-cam-overview").addEventListener("click", () => setCameraPreset("overview"));
+      document.getElementById("btn-cam-side").addEventListener("click", () => setCameraPreset("side"));
+      document.getElementById("btn-cam-cockpit").addEventListener("click", () => setCameraPreset("cockpit"));
+
+      // Investor Mode Navigation
+      document.getElementById("btn-close-investor").addEventListener("click", toggleInvestorMode);
+      document.getElementById("btn-investor-prev").addEventListener("click", () => navInvestorStep(-1));
+      document.getElementById("btn-investor-next").addEventListener("click", () => navInvestorStep(1));
+
+      // VR World-Space Panel Buttons
+      document.getElementById("vr-btn-toggle").addEventListener("click", () => setStockModified(!state.isModified));
+      document.getElementById("vr-btn-explode").addEventListener("click", toggleExplode);
+
+      // Desktop Mouse Drag to Rotate Motorcycle Showcase
+      window.addEventListener("mousedown", (e) => {
+        if (e.target.closest("#ui-container") || e.target.closest(".interactive")) return;
+        state.isDraggingMouse = true;
+        state.previousMouseX = e.clientX;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!state.isDraggingMouse) return;
+        const deltaX = e.clientX - state.previousMouseX;
+        state.bikeRotationY += deltaX * 0.4;
+        const bike = document.getElementById("motorcycle");
+        if (bike) bike.setAttribute("rotation", `0 ${state.bikeRotationY} 0`);
+        state.previousMouseX = e.clientX;
+      });
+
+      window.addEventListener("mouseup", () => state.isDraggingMouse = false);
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", (e) => {
+        const key = e.key.toUpperCase();
+        if (key === "X") toggleExplode();
+        if (key === "B") setStockModified(!state.isModified);
+        if (key === "ESCAPE") resetExperience();
+        if (key === "E") focusCurrentPart();
+        if (key === "Q") rotateBike(-15);
+        if (key === "E") rotateBike(15);
+      });
+    }
+
+    // Set up 3D Raycaster Hover & Click events for motorcycle components
+    function setupRaycasterEvents() {
+      Object.keys(bikeParts).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        el.addEventListener("mouseenter", () => {
+          const highlight = el.querySelector(".part-highlight");
+          if (highlight) highlight.setAttribute("visible", "true");
+        });
+
+        el.addEventListener("mouseleave", () => {
+          if (state.selectedPart !== id) {
+            const highlight = el.querySelector(".part-highlight");
+            if (highlight) highlight.setAttribute("visible", "false");
+          }
+        });
+
+        el.addEventListener("click", () => selectPart(id));
+      });
+    }
+
+    // 5. PART SELECTION & HIGHLIGHTING
+    function selectPart(partId) {
+      if (!bikeParts[partId]) return;
+
+      // Un-highlight previous
+      if (state.selectedPart) {
+        const prevEl = document.getElementById(state.selectedPart);
+        if (prevEl) {
+          const prevHL = prevEl.querySelector(".part-highlight");
+          if (prevHL) prevHL.setAttribute("visible", "false");
+        }
+        const prevItem = document.getElementById(`sidebar-item-${state.selectedPart}`);
+        if (prevItem) prevItem.classList.remove("active");
+      }
+
+      state.selectedPart = partId;
+
+      // Highlight new part
+      const newEl = document.getElementById(partId);
+      if (newEl) {
+        const newHL = newEl.querySelector(".part-highlight");
+        if (newHL) newHL.setAttribute("visible", "true");
+      }
+      const newItem = document.getElementById(`sidebar-item-${partId}`);
+      if (newItem) newItem.classList.add("active");
+
+      // Update Spec Sheet UI (Desktop & VR)
+      updateSpecSheet(partId);
+    }
+
+    function deselectPart() {
+      if (state.selectedPart) {
+        const prevEl = document.getElementById(state.selectedPart);
+        if (prevEl) {
+          const prevHL = prevEl.querySelector(".part-highlight");
+          if (prevHL) prevHL.setAttribute("visible", "false");
+        }
+        const prevItem = document.getElementById(`sidebar-item-${state.selectedPart}`);
+        if (prevItem) prevItem.classList.remove("active");
+      }
+      state.selectedPart = null;
+      document.getElementById("spec-panel").classList.add("hidden");
+    }
+
+    // Focus Camera & Isolate Selected Component
+    function focusCurrentPart() {
+      if (!state.selectedPart) return;
+
+      const part = bikeParts[state.selectedPart];
+      const origPos = originalPositions[state.selectedPart];
+
+      // Move camera smoothly towards selected component position
+      const rig = document.getElementById("camera-rig");
+      const targetCamPos = `${origPos.x * 0.5} ${origPos.y + 0.3} ${origPos.z + 1.2}`;
+
+      rig.setAttribute("animation", {
+        property: "position",
+        to: targetCamPos,
+        dur: 1000,
+        easing: "easeInOutCubic"
+      });
+    }
+
+    // 6. UPDATE SPEC SHEET DATA (2D HUD & 3D VR PANEL)
+    function updateSpecSheet(partId) {
+      const part = bikeParts[partId];
+      if (!part) return;
+
+      // Show Desktop Spec Panel
+      const panel = document.getElementById("spec-panel");
+      panel.classList.remove("hidden");
+
+      document.getElementById("spec-category").textContent = part.category;
+      document.getElementById("spec-title").textContent = part.name;
+      document.getElementById("spec-modified-name").textContent = state.isModified ? part.modifiedName : `Stock ${part.name}`;
+      
+      document.getElementById("metric-weight").textContent = state.isModified ? `${part.modifiedWeight} (Stock: ${part.stockWeight})` : part.stockWeight;
+      document.getElementById("metric-power").textContent = state.isModified ? part.modifiedPower : part.stockPower;
+      document.getElementById("metric-material").textContent = part.material;
+      document.getElementById("metric-cost").textContent = state.isModified ? part.cost : "Included";
+      document.getElementById("benefit-text").textContent = part.benefit;
+
+      // Sync 3D VR Glass Panel
+      document.getElementById("vr-panel-title").setAttribute("value", part.name.toUpperCase());
+      document.getElementById("vr-panel-subtitle").setAttribute("value", state.isModified ? part.modifiedName : `Stock ${part.name}`);
+      document.getElementById("vr-val-weight").setAttribute("value", state.isModified ? part.modifiedWeight : part.stockWeight);
+      document.getElementById("vr-val-power").setAttribute("value", state.isModified ? part.modifiedPower : part.stockPower);
+      document.getElementById("vr-val-cost").setAttribute("value", state.isModified ? part.cost : "STOCK");
+      document.getElementById("vr-val-material").setAttribute("value", part.material.split(" ")[0]);
+      document.getElementById("vr-val-benefit").setAttribute("value", part.benefit.substring(0, 50) + "...");
+    }
+
+    // 7. BEFORE / AFTER TOGGLE (STOCK vs. MODIFIED)
+    function setStockModified(isModified) {
+      state.isModified = isModified;
+
+      document.getElementById("toggle-stock").classList.toggle("active", !isModified);
+      document.getElementById("toggle-modified").classList.toggle("active", isModified);
+
+      // Morph 3D Materials & Colors
+      Object.keys(bikeParts).forEach(id => {
+        const el = document.getElementById(id);
+        const part = bikeParts[id];
+        if (!el || !part) return;
+
+        // Change color tint on mesh primitives inside component
+        const primitives = el.querySelectorAll("a-cylinder, a-box, a-torus, a-cone, a-sphere");
+        primitives.forEach(prim => {
+          if (!prim.classList.contains("part-highlight")) {
+            prim.setAttribute("color", isModified ? part.modifiedColor : part.stockColor);
+          }
+        });
+      });
+
+      if (state.selectedPart) {
+        updateSpecSheet(state.selectedPart);
+      }
+    }
+
+    // 8. EXPLODED VIEW TOGGLE
+    function toggleExplode() {
+      state.isExploded = !state.isExploded;
+      const btn = document.getElementById("btn-explode");
+      btn.classList.toggle("btn-active", state.isExploded);
+
+      Object.keys(explodeOffsets).forEach(id => {
+        const el = document.getElementById(id);
+        const orig = originalPositions[id];
+        const offset = explodeOffsets[id];
+
+        if (!el || !orig || !offset) return;
+
+        const targetPos = state.isExploded
+          ? `${orig.x + offset.x} ${orig.y + offset.y} ${orig.z + offset.z}`
+          : `${orig.x} ${orig.y} ${orig.z}`;
+
+        el.setAttribute("animation", {
+          property: "position",
+          to: targetPos,
+          dur: 1200,
+          easing: "easeInOutCubic"
+        });
+      });
+    }
+
+    // 9. INVESTOR PRESENTATION MODE
+    const investorSteps = [
+      {
+        tag: "STEP 1 OF 4 • EXECUTIVE OVERVIEW",
+        title: "High-Value Modification Strategy",
+        problem: "Stock motorcycle components suffer from heavy cast materials, restrictive tuning, and high aerodynamic drag.",
+        solution: "Upgraded with Grade-5 Titanium, Aerospace Carbon Fiber, Brembo Monobloc brakes, and Öhlins semi-active electronic suspension.",
+        result: "-28.9 kg overall mass loss, +30 HP power increase, 19% drag reduction, and high aftermarket investor margin."
+      },
+      {
+        tag: "STEP 2 OF 4 • POWERTRAIN & EXHAUST",
+        title: "Titanium Exhaust & Stage-2 Engine Tune",
+        problem: "Heavy steel exhaust chokes airflow, creates backpressure heat traps, and muffles acoustic resonance.",
+        solution: "Hydroformed Grade 5 Titanium 4-into-2 header pipes wrapping into dual mufflers with carbon fiber caps.",
+        result: "-2.4 kg exhaust mass, +8% airflow volume, and high-RPM acoustic rumble.",
+        partId: "exhaust"
+      },
+      {
+        tag: "STEP 3 OF 4 • CHASSIS & DYNAMICS",
+        title: "Forged Carbon Rims & Brembo Brakes",
+        problem: "Cast alloy wheels create heavy rotational inertia, slowing down turn-in responsiveness at speed.",
+        solution: "Forged carbon monocoque rims with ceramic bearings paired with 320mm carbon-ceramic brake discs.",
+        result: "-39% gyroscopic inertia, instant cornering turn-in, zero brake heat fade under track loads.",
+        partId: "wheels"
+      },
+      {
+        tag: "STEP 4 OF 4 • AERODYNAMICS & COCKPIT",
+        title: "Autoclave Carbon Body & Digital Telemetry",
+        problem: "Standard plastic fairings lack downforce stability and create heavy high-speed aerodynamic drag.",
+        solution: "Pre-preg carbon fiber fairing with integrated Moto-GP style downforce winglets and 7-inch TFT dashboard.",
+        result: "19% reduction in drag coefficient (Cd 0.34) and 14 kg high-speed downforce stability.",
+        partId: "fairing"
+      }
+    ];
+
+    function toggleInvestorMode() {
+      state.isInvestorMode = !state.isInvestorMode;
+      const modal = document.getElementById("investor-modal");
+      const btn = document.getElementById("btn-investor-mode");
+
+      modal.classList.toggle("hidden", !state.isInvestorMode);
+      btn.classList.toggle("btn-active", state.isInvestorMode);
+
+      if (state.isInvestorMode) {
+        state.investorStep = 0;
+        updateInvestorStepUI();
+      } else {
+        resetExperience();
+      }
+    }
+
+    function navInvestorStep(direction) {
+      state.investorStep = Math.max(0, Math.min(investorSteps.length - 1, state.investorStep + direction));
+      updateInvestorStepUI();
+    }
+
+    function updateInvestorStepUI() {
+      const step = investorSteps[state.investorStep];
+      document.getElementById("investor-step-tag").textContent = step.tag;
+      document.getElementById("investor-title").textContent = step.title;
+      document.getElementById("investor-problem").textContent = step.problem;
+      document.getElementById("investor-solution").textContent = step.solution;
+      document.getElementById("investor-result").textContent = step.result;
+
+      document.getElementById("btn-investor-prev").disabled = state.investorStep === 0;
+      document.getElementById("btn-investor-next").textContent = state.investorStep === investorSteps.length - 1 ? "FINISH TOUR ✓" : "NEXT HIGHLIGHT →";
+
+      if (step.partId) {
+        selectPart(step.partId);
+        focusCurrentPart();
+      } else {
+        setCameraPreset("overview");
+      }
+    }
+
+    // 10. CAMERA PRESETS & RESET SYSTEM
+    function setCameraPreset(preset) {
+      state.cameraPreset = preset;
+      const rig = document.getElementById("camera-rig");
+
+      let targetPos = "0 1.2 3.2";
+      let targetRot = "-10 0 0";
+
+      if (preset === "side") {
+        targetPos = "3.2 1.2 0";
+        targetRot = "-5 90 0";
+      } else if (preset === "cockpit") {
+        targetPos = "0 1.45 0.7";
+        targetRot = "-25 0 0";
+      }
+
+      rig.setAttribute("animation", {
+        property: "position",
+        to: targetPos,
+        dur: 1000,
+        easing: "easeInOutCubic"
+      });
+
+      // Update button styles
+      document.getElementById("btn-cam-overview").classList.toggle("btn-active", preset === "overview");
+      document.getElementById("btn-cam-side").classList.toggle("btn-active", preset === "side");
+      document.getElementById("btn-cam-cockpit").classList.toggle("btn-active", preset === "cockpit");
+    }
+
+    function rotateBike(angleDeg) {
+      state.bikeRotationY += angleDeg;
+      const bike = document.getElementById("motorcycle");
+      if (bike) bike.setAttribute("rotation", `0 ${state.bikeRotationY} 0`);
+    }
+
+    function resetExperience() {
+      deselectPart();
+      if (state.isExploded) toggleExplode();
+      setStockModified(true);
+      setCameraPreset("overview");
+
+      state.bikeRotationY = 0;
+      const bike = document.getElementById("motorcycle");
+      if (bike) bike.setAttribute("rotation", "0 0 0");
+
+      if (state.isInvestorMode) {
+        state.isInvestorMode = false;
+        document.getElementById("investor-modal").classList.add("hidden");
+        document.getElementById("btn-investor-mode").classList.remove("btn-active");
+      }
+    }
+  </script>
+</body>
+</html>
